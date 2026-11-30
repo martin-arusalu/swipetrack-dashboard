@@ -23,7 +23,7 @@ import {
   selectionQuery,
   toDateInput,
 } from "./ranges";
-import type { ActivityBucket, ActivityPatterns, AuthMode, Connection, DashboardData, EngagementStats, FeedbackRating, FeedbackStats, LeaderboardPage, LeaderboardStat, LocationStats, PeriodStats, Platform, PlayerLevelStats, PlatformStats, TopPlayer, TrendPoint } from "./types";
+import type { ActivityBucket, ActivityPatterns, AuthMode, Connection, DashboardData, EngagementStats, FeedbackRating, FeedbackStats, LeaderboardPage, LeaderboardStat, LocationStats, PeriodStats, Platform, PlayerLevelStats, PlatformStats, TopPlayer, TrackBitsPackStats, TrendPoint } from "./types";
 
 const DASHBOARD_ENDPOINT =
   "https://dnodkkhbjalucwvmwhar.supabase.co/functions/v1/dashboard-stats";
@@ -312,6 +312,8 @@ function Dashboard({ connection, data, comparison, selection, onSelectionChange,
           {data.feedback && <FeedbackPanels feedback={data.feedback} allTime={periodKey === "total"} />}
 
           {data.playerLevels && <PlayerLevelPanel levels={data.playerLevels} allTime={periodKey === "total"} />}
+
+          {data.trackBitsPacks && <TrackBitsPacksPanel packs={data.trackBitsPacks} allTime={periodKey === "total"} />}
 
           {(data.platforms || data.locations) && (
             <div className="panel-pair">
@@ -775,6 +777,42 @@ function PlayerLevelPanel({ levels, allTime }: { levels: PlayerLevelStats; allTi
                 <Bar dataKey="players" fill="#b7ff46" stroke="#171916" strokeWidth={1.5} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        )}
+    </article>
+  );
+}
+
+function TrackBitsPacksPanel({ packs, allTime }: { packs: TrackBitsPackStats; allTime: boolean }) {
+  const players = packs.sheetPlayers;
+  return (
+    <article className="panel panel--full">
+      <div className="panel__heading"><div><p className="eyebrow">TRACKBITS PACKS</p><h2>Who would buy TrackBits</h2></div><p className="panel__note">{allTime ? "All time" : "In this period"}. Smoke test: packs are not on sale, a tap only says the player would pay that price.</p></div>
+      {packs.sheetOpens === 0
+        ? <p className="empty-note">Nobody opened the Get TrackBits sheet in this period.</p>
+        : (
+          <div className="feedback-layout">
+            <div>
+              <div className="funnel-summary">
+                <div><strong>{players ? formatPercent(packs.tapPlayers / players) : "–"}</strong><span>of {formatNumber(players)} players who opened the sheet tapped a pack</span></div>
+                <div><strong>{formatNumber(packs.sheetOpens)}</strong><span>sheet openings, {formatNumber(packs.shortOpens)} short of TB</span></div>
+                <div><strong>{formatNumber(packs.taps)}</strong><span>pack taps by {formatNumber(packs.tapPlayers)} players</span></div>
+              </div>
+            </div>
+            <div>
+              <p className="eyebrow feedback-layout__label">Players per pack, of those who opened the sheet</p>
+              <ul className="rate-list">
+                {packs.packs.map((pack) => (
+                  <RateRow
+                    key={`${pack.trackBits}:${pack.price}:${pack.currency}`}
+                    label={`${formatNumber(pack.trackBits)} TB · ${pack.currency === "EUR" ? "€" : `${pack.currency} `}${pack.price.toFixed(2)}`}
+                    rate={players ? pack.players / players : 0}
+                    count={`${formatNumber(pack.players)} players, ${formatNumber(pack.taps)} taps`}
+                    empty={!players}
+                  />
+                ))}
+              </ul>
+            </div>
           </div>
         )}
     </article>

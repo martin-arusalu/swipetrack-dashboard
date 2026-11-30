@@ -149,6 +149,33 @@ export interface DashboardData {
   feedback?: FeedbackStats;
   /** Absent from API deployments that predate player level buckets. */
   playerLevels?: PlayerLevelStats;
+  /** Absent from API deployments that predate the TrackBits packs smoke test. */
+  trackBitsPacks?: TrackBitsPackStats;
+}
+
+export interface TrackBitsPackTaps {
+  trackBits: number;
+  /** The price the player saw, in currency units (2.99). */
+  price: number;
+  currency: string;
+  taps: number;
+  players: number;
+}
+
+/**
+ * TrackBits packs smoke test (fake door): Get TrackBits sheet openings and pack taps in the selected
+ * range (all time when none). Nothing is sold; a tap means "would pay this price for these TB".
+ */
+export interface TrackBitsPackStats {
+  trackingSince: string | null;
+  sheetOpens: number;
+  sheetPlayers: number;
+  /** Opened from a buy button without enough TB (the rest from the balance). */
+  shortOpens: number;
+  taps: number;
+  tapPlayers: number;
+  /** One row per pack and price, smallest first. */
+  packs: TrackBitsPackTaps[];
 }
 
 export interface PlayerLevelBucket {
