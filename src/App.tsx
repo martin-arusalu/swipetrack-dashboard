@@ -23,7 +23,7 @@ import {
   selectionQuery,
   toDateInput,
 } from "./ranges";
-import type { ActivityBucket, ActivityPatterns, AuthMode, Connection, DashboardData, EngagementStats, FeedbackRating, FeedbackStats, LeaderboardPage, LeaderboardStat, LocationStats, PeriodStats, Platform, PlayerLevelStats, PlatformStats, TopPlayer, TrackBitsPackStats, TrendPoint } from "./types";
+import type { ActivityBucket, ActivityPatterns, AuthMode, Connection, DashboardData, EngagementStats, FeedbackRating, FeedbackStats, LeaderboardPage, LeaderboardStat, LeagueDivisionStats, LocationStats, PeriodStats, Platform, PlayerLevelStats, PlatformStats, TopPlayer, TrackBitsPackStats, TrendPoint } from "./types";
 
 const DASHBOARD_ENDPOINT =
   "https://dnodkkhbjalucwvmwhar.supabase.co/functions/v1/dashboard-stats";
@@ -310,6 +310,8 @@ function Dashboard({ connection, data, comparison, selection, onSelectionChange,
           {data.engagement && <EngagementPanels engagement={data.engagement} allTime={periodKey === "total"} />}
 
           {data.feedback && <FeedbackPanels feedback={data.feedback} allTime={periodKey === "total"} />}
+
+          {data.leagueDivisions && <LeagueDivisionsPanel league={data.leagueDivisions} />}
 
           {data.playerLevels && <PlayerLevelPanel levels={data.playerLevels} allTime={periodKey === "total"} />}
 
@@ -779,6 +781,42 @@ function PlayerLevelPanel({ levels, allTime }: { levels: PlayerLevelStats; allTi
             </ResponsiveContainer>
           </div>
         )}
+    </article>
+  );
+}
+
+function formatPoints(points: number | null): string {
+  return points === null ? "–" : `${formatNumber(points)} pts`;
+}
+
+function LeagueDivisionsPanel({ league }: { league: LeagueDivisionStats }) {
+  const top = Math.min(...league.divisions.map((division) => division.division));
+  const bottom = Math.max(...league.divisions.map((division) => division.division));
+  const utcDay = (date: Date) => date.toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+  const week = `${utcDay(new Date(league.weekStart))} – ${utcDay(new Date(new Date(league.weekEndsAt).getTime() - 1))}`;
+  return (
+    <article className="panel panel--full">
+      <div className="panel__heading"><div><p className="eyebrow">LEAGUE</p><h2>Divisions this week</h2></div><p className="panel__note">League week {week} (UTC), whatever the period above. Active players ran at least one race this week; going up and going down are the points at the current cut-offs.</p></div>
+      <div className="top-players">
+        <table>
+          <thead>
+            <tr><th scope="col">Division</th><th scope="col">Players</th><th scope="col">Active</th><th scope="col">Highest</th><th scope="col">Going up from</th><th scope="col">Going down below</th><th scope="col">Lowest</th></tr>
+          </thead>
+          <tbody>
+            {league.divisions.map((division) => (
+              <tr key={division.division}>
+                <th scope="row">{division.name}</th>
+                <td><b>{formatNumber(division.players)}</b></td>
+                <td>{formatNumber(division.activePlayers)}{division.players > 0 && ` (${formatPercent(division.activePlayers / division.players)})`}</td>
+                <td>{formatPoints(division.highestPoints)}</td>
+                <td>{division.division === top ? "Top division" : formatPoints(division.promotePoints)}</td>
+                <td>{division.division === bottom ? "Nobody goes down" : formatPoints(division.safePoints)}</td>
+                <td>{formatPoints(division.lowestPoints)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </article>
   );
 }

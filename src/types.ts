@@ -151,6 +151,35 @@ export interface DashboardData {
   playerLevels?: PlayerLevelStats;
   /** Absent from API deployments that predate the TrackBits packs smoke test. */
   trackBitsPacks?: TrackBitsPackStats;
+  /** Absent from API deployments that predate the league breakdown. */
+  leagueDivisions?: LeagueDivisionStats;
+}
+
+/**
+ * One division of the Open league this league week. Points are from the division's weekly board;
+ * the point fields are null when nobody active has them.
+ */
+export interface LeagueDivision {
+  division: number;
+  name: string;
+  /** Everyone placed in the division this week; players never moved are in the bottom one. */
+  players: number;
+  /** Placed players with at least one race this league week. */
+  activePlayers: number;
+  highestPoints: number | null;
+  lowestPoints: number | null;
+  /** Points of the last player in the promotion zone right now; null in the top division. */
+  promotePoints: number | null;
+  /** Points of the last active player who stays; below it goes down. Null in the bottom division. */
+  safePoints: number | null;
+}
+
+/** The current league week (Monday 00:00 UTC), regardless of the selected range. */
+export interface LeagueDivisionStats {
+  weekStart: string;
+  weekEndsAt: string;
+  /** Top division (D1) first. */
+  divisions: LeagueDivision[];
 }
 
 export interface TrackBitsPackTaps {
